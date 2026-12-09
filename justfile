@@ -5,9 +5,10 @@ OS := shell('uname')
 
 # NOTE: Not every release of this toolchain comes with the vector extension enabled.
 # This must be manually verified for each release.
-TOOLCHAIN_RELEASE_DATE := "2026.07.15"
-SPIKE_COMMIT_HASH := "20feb9c2bf2a7deab964d8190b0cbd4b4131bec3"
-SAIL_RISCV_RELEASE := "0.13.1"
+TOOLCHAIN_RELEASE_DATE := "2026.10.29"
+SPIKE_COMMIT_HASH := "8d3aef65b44e34d5c34c44ad01ab8cab033cbcbe"
+# Either a release or a weekly pre-release tag.
+SAIL_RISCV_RELEASE := "0.17.1"
 
 TOOLCHAIN_URL := "https://github.com/riscv-collab/riscv-gnu-toolchain/releases/download/" + TOOLCHAIN_RELEASE_DATE + "/riscv64-elf-ubuntu-22.04-gcc.tar.xz"
 SAIL_RISCV_DOWNLOAD_URL := "https://github.com/riscv/sail-riscv/releases/download/" + SAIL_RISCV_RELEASE + "/sail-riscv-" + OS + "-" + ARCH + ".tar.gz"
@@ -27,9 +28,16 @@ Hypervisor_Svinval Hypervisor_Svnapot Hypervisor_Svpbmt \
 Sha Shgatpa Shcounterenw Shlcofideleg \
 Shtvala Shvsatpa Shvstvala Shvstvecd \
 Hypervisor_Smmpm Hypervisor_Smnpm Hypervisor_Ssnpm \
-Hypervisor_Smcntrpmf Hypervisor_Ssqosid Hypervisor_Zkr \
+Hypervisor_Smcntrpmf Hypervisor_Ssqosid \
 Hypervisor_Zicbom Hypervisor_Zicbop Hypervisor_Zicboz \
-Hypervisor_Zicfilp Hypervisor_Zicfiss"
+Hypervisor_Zicfilp Hypervisor_Zicfiss \
+Hypervisor_PMP Hypervisor_Ssccfg Hypervisor_Sscofpmf \
+Hypervisor_Vector Hypervisor_Zaamo Hypervisor_Zabha \
+Hypervisor_Zacas Hypervisor_Zalasr Hypervisor_Zalrsc \
+Hypervisor_Zawrs Hypervisor_Zca Hypervisor_Zicntr \
+Hypervisor_Zihintntl Hypervisor_Zihpm"
+# Hypervisor_Zkr is excluded for now due to build issues until fixed, see:
+# https://github.com/XUANTIE-RV/damo-rv-priv-ats/pull/41
 RELEASE_DOWNLOAD_URL := "https://github.com/riscv-software-src/sail-riscv-tests/releases/download"
 
 default:
@@ -92,6 +100,7 @@ prepare-spike:
     fi
     git -C riscv-isa-sim fetch -p
     git -C riscv-isa-sim reset --hard {{SPIKE_COMMIT_HASH}}
+    git -C riscv-isa-sim submodule update --init --recursive
 
 [working-directory: 'riscv-isa-sim/build']
 build-spike prefix=INSTALL_PREFIX: prepare-spike
@@ -164,7 +173,7 @@ prepare-arch-tests prefix=INSTALL_PREFIX:
 
 [working-directory: 'riscv-arch-test']
 build-arch-tests prefix=INSTALL_PREFIX: (prepare-arch-tests prefix)
-    CONFIG_FILES="config/sail/sail-rv64-max/test_config.yaml config/sail/sail-rv32-max/test_config.yaml" FAST=True make elfs --jobs $(nproc)
+    ACT_ALLOW_ANY_SAIL_VERSION=1 CONFIG_FILES="config/sail/sail-rv64-max/test_config.yaml config/sail/sail-rv32-max/test_config.yaml" make elfs
 
 [working-directory: 'riscv-arch-test']
 arch-tests-tgz prefix=INSTALL_PREFIX: (build-arch-tests prefix)
