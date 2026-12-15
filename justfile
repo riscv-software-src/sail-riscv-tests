@@ -14,8 +14,9 @@ TOOLCHAIN_URL := "https://github.com/riscv-collab/riscv-gnu-toolchain/releases/d
 SAIL_RISCV_DOWNLOAD_URL := "https://github.com/riscv/sail-riscv/releases/download/" + SAIL_RISCV_RELEASE + "/sail-riscv-" + OS + "-" + ARCH + ".tar.gz"
 
 RISCV_TESTS_ARCHIVE := "riscv-tests.tar.gz"
-# The riscv-tests default options, plus debug info. The prefix map makes the
-# source paths in the debug info relative to src/ in the archive.
+# There is no way to extend the riscv-tests GCC flags, so override it completely here.
+# This is the default options from the upstream Makefile plus debug flags (-g -ffile-prefix-map).
+# The prefix map makes the source paths in the debug info relative to src/ in the archive.
 RISCV_TESTS_GCC_OPTS := "-g -ffile-prefix-map=" + justfile_directory() + "/riscv-tests=src -static -mcmodel=medany -fvisibility=hidden -nostdlib -nostartfiles"
 VECTOR_TESTS_ARCHIVE_PREFIX := "riscv-vector-tests-"
 ARCH_TESTS_ARCHIVE := "riscv-arch-tests.tar.gz"
