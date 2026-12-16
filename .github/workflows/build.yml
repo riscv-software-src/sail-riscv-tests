@@ -42,10 +42,10 @@ jobs:
 
     steps:
       - name: Install just
-        uses: extractions/setup-just@v3
+        uses: extractions/setup-just@v4
 
       - name: Checkout repo with submodules
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -58,7 +58,7 @@ jobs:
 
       - name: Restore cached toolchain
         id: restore-cached-toolchain
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ${{ github.workspace }}/riscv
           key: ${{ runner.os }}-toolchain-${{ env.TOOLCHAIN_RELEASE }}
@@ -72,7 +72,7 @@ jobs:
         id: cache-toolchain
         # Update cache only on the main branch
         if: steps.restore-cached-toolchain.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: ${{ github.workspace }}/riscv
           key: ${{ steps.restore-cached-toolchain.outputs.cache-primary-key }}
@@ -101,7 +101,7 @@ jobs:
           echo "sail_riscv_release=$SAIL_RISCV_RELEASE" >> $GITHUB_OUTPUT
 
       - name: Upload riscv-tests tar.gz
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: riscv-tests.tar.gz
           path: riscv-tests.tar.gz
@@ -143,10 +143,10 @@ jobs:
           sudo apt install -y device-tree-compiler
 
       - name: Install just
-        uses: extractions/setup-just@v3
+        uses: extractions/setup-just@v4
 
       - name: Checkout repo with submodules
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -159,7 +159,7 @@ jobs:
 
       - name: Restore cached vector test build tools
         id: restore-cached-vector-buildtools
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ${{ github.workspace }}/riscv
           key: ${{ runner.os }}-vector-toolchain-${{ env.TOOLCHAIN_RELEASE }}-spike-${{ env.SPIKE_HASH }}
@@ -184,7 +184,7 @@ jobs:
         id: cache-vector-buildtools
         # Update cache only on the main branch
         if: steps.restore-cached-vector-buildtools.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: ${{ github.workspace }}/riscv
           key: ${{ steps.restore-cached-vector-buildtools.outputs.cache-primary-key }}
@@ -194,7 +194,7 @@ jobs:
           just vector-tests-tgz ${{ matrix.VLEN }} ${{ matrix.XLEN }} ${{ github.workspace }}
 
       - name: Upload riscv-vector-tests tar.gz
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: "riscv-vector-tests-v${{ matrix.VLEN }}x${{ matrix.XLEN }}.tar.gz"
           path: "riscv-vector-tests-v${{ matrix.VLEN }}x${{ matrix.XLEN }}.tar.gz"
@@ -210,13 +210,13 @@ jobs:
 
     steps:
       - name: Install just
-        uses: extractions/setup-just@v3
+        uses: extractions/setup-just@v4
 
       - name: Install mise
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@v5
 
       - name: Checkout repo with submodules
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -229,7 +229,7 @@ jobs:
 
       - name: Restore cached toolchain and sail-riscv
         id: restore-cached-toolchain-sail-riscv
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: |
             ${{ github.workspace }}/riscv
@@ -250,7 +250,7 @@ jobs:
         id: cache-toolchain-sail-riscv
         # Update cache only on the main branch
         if: steps.restore-cached-toolchain-sail-riscv.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: |
             ${{ github.workspace }}/riscv
@@ -266,7 +266,7 @@ jobs:
           just arch-tests-tgz ${{ github.workspace }}
 
       - name: Upload arch-tests tar.gz
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: riscv-arch-tests.tar.gz
           path: riscv-arch-tests.tar.gz
@@ -284,10 +284,10 @@ jobs:
 
     steps:
       - name: Install just
-        uses: extractions/setup-just@v3
+        uses: extractions/setup-just@v4
 
       - name: Checkout repo with submodules
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -298,7 +298,7 @@ jobs:
 
       - name: Restore cached toolchain
         id: restore-cached-toolchain
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ${{ github.workspace }}/riscv
           key: ${{ runner.os }}-toolchain-${{ env.TOOLCHAIN_RELEASE }}
@@ -324,7 +324,7 @@ jobs:
           echo "damo_hash=$DAMO_HASH" >> "$GITHUB_OUTPUT"
 
       - name: Upload damo-tests tar.gz
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: damo-tests.tar.gz
           path: damo-tests.tar.gz
