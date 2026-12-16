@@ -14,6 +14,10 @@ TOOLCHAIN_URL := "https://github.com/riscv-collab/riscv-gnu-toolchain/releases/d
 SAIL_RISCV_DOWNLOAD_URL := "https://github.com/riscv/sail-riscv/releases/download/" + SAIL_RISCV_RELEASE + "/sail-riscv-" + OS + "-" + ARCH + ".tar.gz"
 
 RISCV_TESTS_ARCHIVE := "riscv-tests.tar.gz"
+# There is no way to extend the riscv-tests GCC flags, so override it completely here.
+# This is the default options from the upstream Makefile plus debug flags (-g -ffile-prefix-map).
+# The prefix map makes the source paths in the debug info relative to src/ in the archive.
+RISCV_TESTS_GCC_OPTS := "-g -ffile-prefix-map=" + justfile_directory() + "/riscv-tests=src -static -mcmodel=medany -fvisibility=hidden -nostdlib -nostartfiles"
 VECTOR_TESTS_ARCHIVE_PREFIX := "riscv-vector-tests-"
 ARCH_TESTS_ARCHIVE := "riscv-arch-tests.tar.gz"
 DAMO_TESTS_ARCHIVE := "damo-tests.tar.gz"
@@ -77,13 +81,16 @@ prepare-riscv-tests prefix=INSTALL_PREFIX:
 
 [working-directory: 'riscv-tests']
 build-riscv-tests prefix=INSTALL_PREFIX: (prepare-riscv-tests prefix)
-    make isa XLEN=32
-    make isa XLEN=64
+    # Copy the sources for source-level debugging before the build adds its outputs to isa/.
+    mkdir -p {{prefix}}/riscv-tests/share/riscv-tests/isa/src
+    cp -r LICENSE env isa {{prefix}}/riscv-tests/share/riscv-tests/isa/src
+    make isa XLEN=32 RISCV_GCC_OPTS="{{RISCV_TESTS_GCC_OPTS}}"
+    make isa XLEN=64 RISCV_GCC_OPTS="{{RISCV_TESTS_GCC_OPTS}}"
     make install
 
 [working-directory: 'riscv-tests']
 riscv-tests-tgz prefix=INSTALL_PREFIX: (build-riscv-tests prefix)
-    tar -cvzf ../{{RISCV_TESTS_ARCHIVE}} --exclude='*.dump' --exclude ".gitignore" --exclude "Makefile" -C {{prefix}}/riscv-tests/share/riscv-tests/isa .
+    tar -cvzf ../{{RISCV_TESTS_ARCHIVE}} --exclude='*.dump' --exclude-vcs -C {{prefix}}/riscv-tests/share/riscv-tests/isa .
 
 [working-directory: 'riscv-tests']
 clean-riscv-tests:
